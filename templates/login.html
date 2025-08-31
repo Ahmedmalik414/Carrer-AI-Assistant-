@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+        body { 
+            background: linear-gradient(135deg, #0f1117, #1c1f2a); 
+            color: #fff; 
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: #1c1f2a;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+
+        .login-container h1 {
+            margin-bottom: 1rem;
+            color: #00ffe1;
+            font-size: 1.8rem;
+        }
+
+        label { 
+            display: block; 
+            margin-top: 1rem; 
+            text-align: left; 
+            font-weight: 500;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 0.8rem; 
+            margin-top: 0.4rem; 
+            border-radius: 8px; 
+            border: none; 
+            background: #2a2d3e; 
+            color: #fff; 
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: 2px solid #00ffe1;
+            background: #2f3245;
+        }
+
+        button { 
+            margin-top: 2rem; 
+            width: 100%; 
+            background: #00ffe1; 
+            color: #000; 
+            padding: 0.9rem; 
+            border-radius: 10px; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        button:hover { background: #00c2a8; }
+
+        .alt-link { margin-top: 1.5rem; font-size: 0.95rem; }
+        .alt-link a { color: #00ffe1; text-decoration: none; font-weight: 500; }
+        .alt-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Welcome Back 👋</h1>
+        <form method="POST" action="/login">
+            <label>Email</label>
+            <input type="email" name="email" required autocomplete="username">
+            
+            <label>Password</label>
+            <input type="password" name="password" required autocomplete="current-password">
+            
+            <button type="submit">Login</button>
+        </form>
+        <div class="alt-link">
+            <p>New user? <a href="/signup">Sign Up</a></p>
+        </div>
+    </div>
+</body>
+</html>

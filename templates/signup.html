@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Up - AI Career Assistant</title>
+    <style>
+        body { background: #0f1117; color: #fff; font-family: 'Segoe UI', sans-serif; padding: 2rem; line-height: 1.6; scroll-behavior: smooth; }
+        .container { max-width: 800px; margin: auto; }
+        
+        /* Intro Section */
+        .intro { text-align: center; margin-bottom: 2rem; }
+        .intro h1 { font-size: 2.2rem; margin-bottom: 1rem; color: #00ffe1; }
+        .intro p { color: #aaa; font-size: 1.1rem; }
+        .join-btn { margin-top: 1.5rem; background: #00ffe1; color: #000; padding: 0.8rem 1.5rem; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; font-size: 1rem; }
+        .join-btn:hover { background: #00c2a8; }
+
+        /* Features Section */
+        .features { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0; }
+        .feature { background: #1c1f2a; padding: 1rem; border-radius: 12px; text-align: center; box-shadow: 0 0 10px rgba(0,0,0,0.4); }
+        .feature h3 { color: #00ffe1; margin-bottom: 0.5rem; }
+
+        /* Signup Form */
+        #signup-section { margin-top: 3rem; }
+        form { background: #1c1f2a; padding: 2rem; border-radius: 12px; }
+        label { display: block; margin-top: 1rem; }
+        input { width: 100%; padding: 0.7rem; margin-top: 0.4rem; border-radius: 6px; border: none; background: #2a2d3e; color: #fff; }
+        button { margin-top: 2rem; width: 100%; background: #00ffe1; color: #000; padding: 1rem; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #00c2a8; }
+
+        .alt-link { display: block; margin-top: 1rem; text-align: center; }
+        .alt-link a { color: #00ffe1; text-decoration: none; }
+        .alt-link a:hover { text-decoration: underline; }
+        .error { color: #f55; text-align: center; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Intro Section -->
+        <div class="intro">
+            <h1>Welcome to AI Career Assistant 🚀</h1>
+            <p>Join our intelligent platform that helps you <b>plan your career in AI & ML</b>, 
+               learn new skills, and stay ahead in the rapidly evolving tech industry.  
+               Your journey towards becoming an AI professional starts here!</p>
+            <button class="join-btn" onclick="document.getElementById('signup-section').scrollIntoView({ behavior: 'smooth' });">
+                Join Now
+            </button>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features">
+            <div class="feature">
+                <h3>🔍 Personalized Guidance</h3>
+                <p>Get tailored learning paths and project ideas based on your background.</p>
+            </div>
+            <div class="feature">
+                <h3>📊 Progress Tracking</h3>
+                <p>Track your skills, learning history, and growth with smart analytics.</p>
+            </div>
+            <div class="feature">
+                <h3>🤖 AI-powered Mentor</h3>
+                <p>Ask questions anytime and get answers from an intelligent mentor system.</p>
+            </div>
+            <div class="feature">
+                <h3>🌐 Career Opportunities</h3>
+                <p>Discover job roles, internships, and opportunities aligned with your profile.</p>
+            </div>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signup-section">
+            <h2>Sign Up</h2>
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+            <form method="POST" action="/signup">
+                <label>Full Name</label>
+                <input type="text" name="username" placeholder="Enter your full name" required>
+
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Enter your email" required autocomplete="username">
+
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter a strong password" required autocomplete="new-password">
+
+                <button type="submit">Create Account</button>
+            </form>
+
+            <div class="alt-link">
+                <p>Already have an account? <a href="/login">Login</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

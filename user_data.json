@@ -1,0 +1,53 @@
+{
+    "industryInterests": [
+        "IT",
+        "Business"
+    ],
+    "toolsKnown": [
+        "Python"
+    ],
+    "certifications": [
+        "Python",
+        "Agentic AI",
+        "Agentic AI with LangGraph"
+    ],
+    "topicsLearned": [
+        "Python",
+        "Machine Learning",
+        "Deep Learning",
+        "Flask",
+        "FastAPI"
+    ],
+    "pastProjects": [
+        "Career AI Assistant",
+        "Car Price Prediction"
+    ],
+    "productivityTools": [
+        "Google Colab"
+    ],
+    "weakAreas": [
+        "Time Management"
+    ],
+    "challengesFaced": [
+        "Consistency"
+    ],
+    "languagesSpoken": [
+        "English",
+        "urdu"
+    ],
+    "name": "Ahmed Malik",
+    "email": "ahmedmalik786414@gmail.com",
+    "age": "21",
+    "location": "Rawalpindi, Pakistan",
+    "educationLevel": "Bachelor's",
+    "currentRole": "Software Engineering Student",
+    "careerGoal": "To Become a Machine Learning Engineer",
+    "skillLevel": "Intermediate",
+    "learningResources": [
+        "YouTube",
+        "Blogs"
+    ],
+    "workExperience": "Internship at SPS",
+    "motivationLevel": "Medium",
+    "additionalNotes": "Please guide me in my journey, be a light that guides me in my journey."
+}

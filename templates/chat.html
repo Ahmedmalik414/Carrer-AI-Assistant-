@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chatbot UI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      overflow: hidden;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .light-mode {
+      background: #e6e9ef;
+      color: #2d3748;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .side-panel {
+      width: 280px;
+      background: #2d3748;
+      padding: 15px;
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      position: absolute;
+      height: 100%;
+      left: 0;
+      top: 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .light-mode .side-panel {
+      background: #edf2f7;
+    }
+
+    .side-panel.collapsed {
+      transform: translateX(-290px);
+    }
+
+    .conversation-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+      position: sticky;
+      top: 0;
+      background: #2d3748;
+      z-index: 10;
+      padding: 10px 0;
+    }
+
+    .light-mode .conversation-header {
+      background: #edf2f7;
+    }
+
+    .new-conversation-btn {
+      background: #3182ce;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .new-conversation-btn:hover {
+      background: #2b6cb0;
+    }
+
+    .side-panel h2 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .conversation-list {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      scrollbar-width: thin;
+      scrollbar-color: #4a5568 #2d3748;
+    }
+
+    .conversation-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .conversation-list::-webkit-scrollbar-track {
+      background: #2d3748;
+      border-radius: 6px;
+    }
+
+    .conversation-list::-webkit-scrollbar-thumb {
+      background: #4a5568;
+      border-radius: 6px;
+    }
+
+    .light-mode .conversation-list::-webkit-scrollbar-track {
+      background: #edf2f7;
+    }
+
+    .light-mode .conversation-list::-webkit-scrollbar-thumb {
+      background: #a0aec0;
+    }
+
+    .conversation-list ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .conversation-list ul li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+      position: relative;
+    }
+
+    .conversation-list ul li:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid #4a5568;
+    }
+
+    .light-mode .conversation-list ul li:hover {
+      background: rgba(0, 0, 0, 0.05);
+      border: 1px solid #cbd5e0;
+    }
+
+    .conversation-list ul li.active {
+      background: #3182ce;
+      color: #fff;
+      font-weight: 500;
+      border: 1px solid #3182ce;
+      border-left: 4px solid #63b3ed;
+    }
+
+    .light-mode .conversation-list ul li.active {
+      background: #3182ce;
+      color: #fff;
+    }
+
+    .conversation-list ul li .conv-title {
+      flex: 1;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+      line-height: 1.4;
+    }
+
+    .conversation-list ul li .conv-timestamp {
+      font-size: 0.75rem;
+      color: #a0aec0;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    .light-mode .conversation-list ul li .conv-timestamp {
+      color: #718096;
+    }
+
+    .conversation-list ul li .actions {
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .conversation-list ul li .actions .menu-btn {
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: #a0aec0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.3s ease, color 0.3s ease;
+      position: relative;
+    }
+
+    .conversation-list ul li.active .actions .menu-btn {
+      color: #fff;
+      display: block;
+    }
+
+    .light-mode .conversation-list ul li .actions .menu-btn {
+      color: #4a5568;
+    }
+
+    .conversation-list ul li .actions .menu-btn:hover {
+      color: #3182ce;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .light-mode .conversation-list ul li .actions .menu-btn:hover {
+      color: #3182ce;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .conversation-list ul li .actions .menu-btn::after {
+      content: 'Conversation options';
+      visibility: hidden;
+      position: absolute;
+      top: -30px;
+      right: 0;
+      background: #2d3748;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .light-mode .conversation-list ul li .actions .menu-btn::after {
+      background: #edf2f7;
+      color: #2d3748;
+    }
+
+    .conversation-list ul li .actions .menu-btn:hover::after {
+      visibility: visible;
+    }
+
+    .conversation-list ul li .actions .menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 24px;
+      background: #2d3748;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      z-index: 10;
+      min-width: 120px;
+    }
+
+    .light-mode .conversation-list ul li .actions .menu {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .conversation-list ul li .actions .menu.show {
+      display: block;
+    }
+
+    .conversation-list ul li .actions .menu button {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      background: none;
+      border: none;
+      text-align: left;
+      font-size: 0.85rem;
+      color: #e0e0e0;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .light-mode .conversation-list ul li .actions .menu button {
+      color: #2d3748;
+    }
+
+    .conversation-list ul li .actions .menu button:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .light-mode .conversation-list ul li .actions .menu button:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .bottom-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .profile-button,
+    .theme-toggle,
+    .logout_btn {
+      background: #3182ce;
+      font-weight: 500;
+      font-size: 0.85rem;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      color: #fff;
+      transition: background 0.3s ease;
+      text-align: center;
+      width: 100%;
+    }
+
+    .profile-button:hover,
+    .theme-toggle:hover,
+    .logout_btn:hover {
+      background: #2b6cb0;
+    }
+
+    .chat-window {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #1a1a1a;
+      position: absolute;
+      top: 0;
+      left: 280px;
+      width: calc(100vw - 280px);
+      height: 100vh;
+      transition: width 0.3s ease, left 0.3s ease;
+      border-radius: 8px;
+    }
+
+    .light-mode .chat-window {
+      background: #f7fafc;
+    }
+
+    .side-panel.collapsed+.chat-window {
+      width: 100vw;
+      left: 0;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 12px;
+      background: #2d3748;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .light-mode .chat-header {
+      background: #edf2f7;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #4a5568;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: #fff;
+      margin-right: 12px;
+    }
+
+    .light-mode .avatar {
+      background-color: #a0aec0;
+      color: #2d3748;
+    }
+
+    .chat-title {
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .chat-body {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message {
+      max-width: 80%;
+      margin-bottom: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+      word-wrap: break-word;
+    }
+
+    .message.bot {
+      background: #4a5568;
+      align-self: flex-start;
+    }
+
+    .light-mode .message.bot {
+      background: #e2e8f0;
+      color: #2d3748;
+    }
+
+    .message.user {
+      background: #3182ce;
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .message.welcome {
+      align-self: center;
+      background: none;
+      font-size: 1.2rem;
+      color: inherit;
+      text-align: center;
+      padding: 15px;
+      max-width: 80%;
+      font-weight: 400;
+    }
+
+    .chat-input {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: #2d3748;
+      gap: 8px;
+      border-radius: 0 0 8px 8px;
+    }
+
+    .light-mode .chat-input {
+      background: #edf2f7;
+    }
+
+    .chat-input .input-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .chat-input input {
+      width: 100%;
+      padding: 10px 48px 10px 12px;
+      border: 1px solid #4a5568;
+      border-radius: 6px;
+      outline: none;
+      font-size: 0.9rem;
+      background: #1a1a1a;
+      color: #e0e0e0;
+    }
+
+    .light-mode .chat-input input {
+      border: 1px solid #cbd5e0;
+      background: #fff;
+      color: #2d3748;
+    }
+
+    .chat-input .input-icons {
+      position: absolute;
+      right: 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input .icon {
+      cursor: pointer;
+      font-size: 1rem;
+      color: #a0aec0;
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+    .light-mode .chat-input .icon {
+      color: #4a5568;
+    }
+
+    .chat-input .icon:hover {
+      color: #3182ce;
+      transform: scale(1.1);
+    }
+
+    .send-button {
+      background: #3182ce;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 15px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 0.9rem;
+      transition: background 0.3s ease;
+      font-weight: 500;
+    }
+
+    .send-button:hover {
+      background: #2b6cb0;
+    }
+
+    .sidebar-toggle {
+      position: absolute;
+      bottom: 150px;
+      right: -28px;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 2000;
+      color: #fff;
+      background: #3182ce;
+      padding: 6px 8px;
+      border-radius: 0 6px 6px 0;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar-toggle:hover {
+      background: #2b6cb0;
+    }
+
+    .side-panel.collapsed .sidebar-toggle::before {
+      content: '▶';
+    }
+
+    .side-panel:not(.collapsed) .sidebar-toggle::before {
+      content: '◀';
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .side-panel {
+        position: absolute;
+        height: 100%;
+        z-index: 100;
+      }
+
+      .chat-window {
+        left: 0;
+        width: 100vw;
+      }
+
+      .side-panel:not(.collapsed)+.chat-window {
+        left: 280px;
+        width: calc(100vw - 280px);
+      }
+
+      .chat-header {
+        padding: 10px;
+      }
+
+      .chat-body {
+        padding: 12px;
+      }
+
+      .chat-input {
+        padding: 10px;
+      }
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 12px 0;
+      width: 100%;
+    }
+
+    th,
+    td {
+      border: 1px solid #4a5568;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background: #3182ce;
+      color: #fff;
+    }
+
+    .light-mode table th,
+    .light-mode table td {
+      border: 1px solid #cbd5e0;
+    }
+
+    .light-mode th {
+      background: #3182ce;
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="side-panel" id="sidePanel">
+      <div class="sidebar-toggle" onclick="toggleSidePanel()"></div>
+      <div class="conversation-header">
+        <button class="new-conversation-btn" onclick="newConversation()" aria-label="Start new chat">New Chat</button>
+        <h2>Conversations</h2>
+      </div>
+      <div class="conversation-list">
+        <ul id="conversationList"></ul>
+      </div>
+      <div class="bottom-controls">
+        <button class="profile-button" onclick="window.location.href='/user_form'">Update Profile</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">Toggle Theme</button>
+        <button class="logout_btn" onclick="logout()" aria-label="Logout">Logout</button>
+      </div>
+    </div>
+    <div class="chat-window">
+      <div class="chat-header">
+        <div style="display: flex; align-items: center;">
+          <div class="avatar">U</div>
+          <div class="chat-title">{{current_user.username or current_user.email}}'s Career AI assistant</div>
+        </div>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="chat-input">
+        <div class="input-container">
+          <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)"
+            aria-label="Message input" />
+          <div class="input-icons">
+            <span class="icon" title="Emoji" onclick="toggleEmoji()" aria-label="Open emoji picker">😊</span>
+            <span class="icon" title="File Upload" onclick="triggerFileUpload()" aria-label="Upload file">📄</span>
+          </div>
+        </div>
+        <span class="icon" title="Voice Input" onclick="startVoiceInput()" aria-label="Start voice input">🎙️</span>
+        <button class="send-button" title="Send Message" onclick="sendMessage()" aria-label="Send message">Send</button>
+      </div>
+    </div>
+  </div>
+  <div id="app-data" data-thread-id='{{ thread_id | tojson | safe }}'></div>
+  <script>let darkMode = true;
+    let currentThreadId = JSON.parse(document.getElementById('app-data').getAttribute('data-thread-id'));
+    let threadOrder = JSON.parse(localStorage.getItem('threadOrder')) || [];
+
+    function updateThreadOrder(selectedThreadId) {
+      if (threadOrder.includes(selectedThreadId)) {
+        threadOrder = threadOrder.filter(id => id !== selectedThreadId);
+      }
+      threadOrder.unshift(selectedThreadId);
+      localStorage.setItem('threadOrder', JSON.stringify(threadOrder));
+    }
+
+    function toggleSidePanel() {
+      const panel = document.getElementById('sidePanel');
+      panel.classList.toggle('collapsed');
+    }
+
+    function toggleTheme() {
+      darkMode = !darkMode;
+      document.body.classList.toggle('light-mode', !darkMode);
+    }
+
+    function markdownToHtml(text) {
+      let html = text;
+      html = html.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+      html = html.replace(/__(.*?)__/g, '<u>$1</u>');
+      const tableRegex = /(\|.*?\|\n\|[-| ]+\|\n(?:\|.*?\|\n)*)/g;
+      if (tableRegex.test(html)) {
+        html = html.replace(tableRegex, (match) => {
+          const rows = match.trim().split('\n');
+          let tableHtml = '<table>';
+          rows.forEach((row, index) => {
+            const cells = row.split('|').filter(cell => cell.trim());
+            tableHtml += index === 0 ? '<tr><th>' + cells.join('</th><th>') + '</th></tr>' :
+              index === 1 ? '' : '<tr><td>' + cells.join('</td><td>') + '</td></tr>';
+          });
+          tableHtml += '</table>';
+          return tableHtml;
+        });
+      }
+      html = html.replace(/\n/g, '<br>');
+      return html;
+    }
+
+    async function fetchThreads() {
+      const list = document.getElementById('conversationList');
+      list.innerHTML = '<li>Loading...</li>';
+      try {
+        const response = await fetch('/get_threads');
+        if (!response.ok) throw new Error('Failed to fetch threads');
+        const threads = await response.json();
+        console.log('Fetched threads:', threads);
+        threadOrder = threadOrder.filter(id => threads.some(t => t.id === id));
+        threads.forEach(thread => {
+          if (!threadOrder.includes(thread.id)) {
+            threadOrder.push(thread.id);
+          }
+        });
+        localStorage.setItem('threadOrder', JSON.stringify(threadOrder));
+        renderThreadList(threads);
+      } catch (error) {
+        console.error('Error fetching threads:', error);
+        list.innerHTML = '<li>Error loading conversations</li>';
+      }
+    }
+
+    function renderThreadList(threads) {
+      const list = document.getElementById('conversationList');
+      list.innerHTML = '';
+      threadOrder.forEach(threadId => {
+        const thread = threads.find(t => t.id === threadId);
+        if (thread) {
+          const threadName = thread.name;
+          const displayTitle = threadName.length > 20 ? threadName.slice(0, 17) + '...' : threadName;
+          const timestamp = new Date(parseInt(threadId.split('_')[1]) || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          console.log(`Rendering thread: ${threadId}, Name: ${threadName}, Display: ${displayTitle}`);
+          const li = document.createElement('li');
+          li.id = 'conv-' + threadId;
+          if (threadId === currentThreadId) {
+            li.classList.add('active');
+          }
+          li.innerHTML = `
+                <span class="conv-title" onclick="loadConversation('${threadId}')" data-full-title="${threadName}">
+                    ${displayTitle}
+                </span>
+                <span class="conv-timestamp">${timestamp}</span>
+                <span class="actions">
+                    <button class="menu-btn" onclick="toggleMenu(event, '${threadId}')" aria-label="Conversation options">⋮</button>
+                    <div class="menu" id="menu-${threadId}">
+                        <button onclick="renameConversation('${threadId}')" aria-label="Rename conversation">Rename</button>
+                        <button onclick="deleteConversation('${threadId}')" aria-label="Delete conversation">Delete</button>
+                    </div>
+                </span>
+            `;
+          list.appendChild(li);
+        }
+      });
+    }
+
+    function toggleMenu(event, threadId) {
+      event.stopPropagation();
+      const menu = document.getElementById(`menu-${threadId}`);
+      const isShown = menu.classList.contains('show');
+      document.querySelectorAll('.menu.show').forEach(m => m.classList.remove('show'));
+      if (!isShown) {
+        menu.classList.add('show');
+      }
+    }
+
+    async function loadConversation(threadId) {
+      const prevThreadId = currentThreadId;
+      currentThreadId = threadId;
+      try {
+        const response = await fetch(`/load_conversation/${threadId}`);
+        if (!response.ok) throw new Error('Failed to load conversation');
+        const messages = await response.json();
+        console.log('Messages received:', JSON.stringify(messages, null, 2));
+        const chatBody = document.getElementById('chatBody');
+        chatBody.innerHTML = '';
+        messages.forEach(msg => {
+          const msgDiv = document.createElement('div');
+          msgDiv.classList.add('message', msg.role === 'user' ? 'user' : 'bot');
+          const content = typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content);
+          msgDiv.innerHTML = markdownToHtml(content);
+          chatBody.appendChild(msgDiv);
+        });
+        updateThreadOrder(threadId);
+        await fetchThreads();
+        chatBody.scrollTop = chatBody.scrollHeight;
+      } catch (error) {
+        console.error('Error loading conversation:', error);
+        alert('Failed to load conversation: ' + error.message);
+      }
+    }
+
+    async function newConversation() {
+      try {
+        const response = await fetch('/new_chat', { method: 'POST' });
+        if (!response.ok) throw new Error('Failed to create new conversation');
+        const data = await response.json();
+        currentThreadId = data.thread_id;
+        updateThreadOrder(currentThreadId);
+        await fetchThreads();
+        const chatBody = document.getElementById('chatBody');
+        chatBody.innerHTML = '';
+      } catch (error) {
+        console.error('Error creating new conversation:', error);
+        alert('Failed to create new conversation: ' + error.message);
+      }
+    }
+
+    async function renameConversation(threadId) {
+      try {
+        const currentName = document.querySelector(`#conv-${threadId} .conv-title`).getAttribute('data-full-title');
+        const newName = prompt('Enter new name for this conversation:', currentName);
+        if (newName && newName.trim() !== '' && newName.length <= 255) {
+          const response = await fetch(`/rename_thread/${threadId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ new_name: newName.trim() })
+          });
+          if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.message || 'Failed to rename conversation');
+          }
+          if (threadId === currentThreadId) {
+            updateThreadOrder(threadId);
+          }
+          await fetchThreads();
+        } else if (newName && newName.length > 255) {
+          alert('Name must be 255 characters or less');
+        }
+      } catch (error) {
+        console.error('Error renaming conversation:', error);
+        alert('Failed to rename conversation: ' + error.message);
+      }
+    }
+
+    async function deleteConversation(threadId) {
+      try {
+        const response = await fetch(`/delete_thread/${threadId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include'
+        });
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.message || 'Failed to delete conversation');
+        }
+        const data = await response.json();
+        if (data.status !== 'success') {
+          throw new Error(data.message || 'Failed to delete conversation');
+        }
+        threadOrder = threadOrder.filter(id => id !== threadId);
+        localStorage.setItem('threadOrder', JSON.stringify(threadOrder));
+        if (currentThreadId === threadId) {
+          document.getElementById('chatBody').innerHTML = '';
+          currentThreadId = null;
+          appendMessage('Welcome! How can I help you today in assisting your career.', 'welcome', true);
+        }
+        await fetchThreads();
+      } catch (error) {
+        console.error('Error deleting conversation:', error);
+        alert('Failed to delete conversation: ' + error.message);
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      if (message !== '') {
+        appendMessage(message, 'user');
+        const welcome = document.getElementById('welcome-message');
+        if (welcome) welcome.remove();
+        input.value = '';
+        await fetchBotResponse(message);
+      }
+    }
+
+    function handleKeyPress(event) {
+      if (event.key === 'Enter') {
+        sendMessage();
+      }
+    }
+
+    async function fetchBotResponse(message) {
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: message, thread_id: currentThreadId })
+        });
+        if (!response.ok) throw new Error('Failed to fetch bot response');
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let botMessage = '';
+        const chatBody = document.getElementById('chatBody');
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('message', 'bot');
+        chatBody.appendChild(msgDiv);
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          botMessage += decoder.decode(value, { stream: true });
+          msgDiv.innerHTML = markdownToHtml(botMessage);
+        }
+        updateThreadOrder(currentThreadId);
+        await fetchThreads();
+        chatBody.scrollTop = chatBody.scrollHeight;
+      } catch (error) {
+        console.error('Error fetching bot response:', error);
+        alert('Failed to fetch bot response: ' + error.message);
+      }
+    }
+
+    function toggleEmoji() {
+      alert('Emoji picker would open here.');
+    }
+
+    function triggerFileUpload() {
+      alert('File upload dialog would open.');
+    }
+
+    function startVoiceInput() {
+      alert('Voice input activated.');
+    }
+
+    function logout() {
+      fetch('/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+      })
+        .then(response => {
+          if (response.ok) {
+            localStorage.removeItem('threadOrder');
+            window.location.href = '/login';
+          } else {
+            console.error('Logout failed:', response.statusText);
+            alert('Failed to log out. Please try again.');
+          }
+        })
+        .catch(error => {
+          console.error('Error logging out:', error);
+          alert('Failed to log out: ' + error.message);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      fetchThreads();
+      if (currentThreadId && currentThreadId !== 'None') {
+        loadConversation(currentThreadId);
+      } else {
+        appendMessage('Welcome! How can I help you today in assisting your career.', 'welcome', true);
+      }
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('.menu-btn') && !event.target.closest('.menu')) {
+          document.querySelectorAll('.menu.show').forEach(m => m.classList.remove('show'));
+        }
+      });
+    });
+
+    function appendMessage(text, sender, isWelcome = false) {
+      const chatBody = document.getElementById('chatBody');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isWelcome ? 'welcome' : sender}`;
+      if (isWelcome) {
+        messageDiv.id = 'welcome-message';
+      }
+      messageDiv.innerHTML = markdownToHtml(text);
+      chatBody.appendChild(messageDiv);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }</script>
+</body>
+
+</html>
